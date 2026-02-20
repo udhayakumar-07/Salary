@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTC Growth & Component Analyzer</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #14171f;
+      --surface2: #1c2030;
+      --border: #272c3a;
+      --text: #e8eaf0;
+      --muted: #636880;
+      --green: #10e6a0;
+      --amber: #f5b942;
+      --blue: #4f8fff;
+      --accent: #10e6a0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 860px;
+      box-shadow: 0 0 60px rgba(16, 230, 160, 0.05), 0 24px 64px rgba(0,0,0,0.5);
+      animation: fadeUp 0.6s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .header {
+      margin-bottom: 2rem;
+    }
+
+    .eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      transition: border-color 0.2s;
+    }
+
+    .stat:hover { border-color: var(--accent); }
+
+    .stat-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .stat-value.green { color: var(--green); }
+    .stat-value.amber { color: var(--amber); }
+    .stat-value.blue  { color: var(--blue); }
+
+    .chart-wrap {
+      position: relative;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    canvas {
+      display: block;
+      width: 100% !important;
+    }
+
+    .legend {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-top: 1.25rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .legend-dot.line {
+      border-radius: 50%;
+      outline: 2px solid var(--blue);
+      background: transparent;
+    }
+
+    footer {
+      margin-top: 1.5rem;
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <p class="eyebrow">Compensation Intelligence</p>
+      <h1>CTC Growth &amp; <em>Component</em> Analysis</h1>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Total CTC 2025</div>
+        <div class="stat-value green">₹21,400</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Latest Hike</div>
+        <div class="stat-value blue">+4.8%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Avg Hike (3Y)</div>
+        <div class="stat-value amber">+5.5%</div>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <canvas id="ctcChart"></canvas>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#10e6a0"></span>Fixed Pay</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#f5b942"></span>Variable / Bonus</div>
+        <div class="legend-item"><span class="legend-dot line"></span>YoY Hike (%)</div>
+      </div>
+    </div>
+
+    <footer>Data sourced from internal records · Updated 2025</footer>
+  </div>
+
+  <script>
+    const labels = ['2022', '2023', '2024', '2025'];
+
+    const data = {
+      labels,
+      datasets: [
+        {
+          type: 'line',
+          label: 'YoY Hike (%)',
+          borderColor: '#4f8fff',
+          borderWidth: 2.5,
+          pointBackgroundColor: '#4f8fff',
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          fill: false,
+          tension: 0.35,
+          data: [0, 5.4, 6.2, 4.8],
+          yAxisID: 'y1',
+        },
+        {
+          type: 'bar',
+          label: 'Fixed Pay',
+          backgroundColor: 'rgba(16, 230, 160, 0.85)',
+          borderRadius: 6,
+          borderSkipped: false,
+          data: [15000, 15810, 16800, 17600],
+          yAxisID: 'y',
+        },
+        {
+          type: 'bar',
+          label: 'Variable/Bonus',
+          backgroundColor: 'rgba(245, 185, 66, 0.85)',
+          borderRadius: 6,
+          borderSkipped: false,
+          data: [3000, 3200, 3500, 3800],
+          yAxisID: 'y',
+        },
+      ],
+    };
+
+    const options = {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1c2030',
+          borderColor: '#272c3a',
+          borderWidth: 1,
+          titleColor: '#e8eaf0',
+          bodyColor: '#a0a4b8',
+          padding: 12,
+          callbacks: {
+            label: ctx => {
+              if (ctx.dataset.yAxisID === 'y1') return ` Hike: ${ctx.parsed.y}%`;
+              return ` ${ctx.dataset.label}: ₹${ctx.parsed.y.toLocaleString('en-IN')}`;
+            }
+          }
+        },
+      },
+      scales: {
+        y: {
+          type: 'linear',
+          position: 'left',
+          stacked: true,
+          grid: { color: '#1c2030' },
+          border: { color: '#272c3a' },
+          ticks: {
+            color: '#636880',
+            font: { family: 'DM Mono', size: 11 },
+            callback: v => '₹' + (v / 1000).toFixed(0) + 'k',
+          },
+          title: {
+            display: true,
+            text: 'Amount (INR)',
+            color: '#636880',
+            font: { family: 'DM Mono', size: 10 },
+          },
+        },
+        y1: {
+          type: 'linear',
+          position: 'right',
+          grid: { drawOnChartArea: false },
+          border: { color: '#272c3a' },
+          ticks: {
+            color: '#636880',
+            font: { family: 'DM Mono', size: 11 },
+            callback: v => v + '%',
+          },
+          title: {
+            display: true,
+            text: 'Hike (%)',
+            color: '#636880',
+            font: { family: 'DM Mono', size: 10 },
+          },
+        },
+        x: {
+          stacked: true,
+          grid: { display: false },
+          border: { color: '#272c3a' },
+          ticks: {
+            color: '#636880',
+            font: { family: 'DM Mono', size: 11 },
+          },
+        },
+      },
+    };
+
+    new Chart(document.getElementById('ctcChart'), { type: 'bar', data, options });
+  </script>
+</body>
+</html>
